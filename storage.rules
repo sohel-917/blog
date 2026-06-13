@@ -1,0 +1,35 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Default deny rule
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Storage access for User profile avatars
+    match /users/{userId}/avatar/{fileName} {
+      allow read: if true; // Profile pictures are publicly readable
+      allow write: if isOwner(userId)
+        && request.resource.size < 5 * 1024 * 1024 // Limit image files to 5MB
+        && request.resource.contentType.matches('image/.*'); // Only allow image types
+    }
+
+    // Storage access for Blog cover images
+    match /blogs/{postId}/cover/{fileName} {
+      allow read: if true; // Blog covers are publicly readable
+      allow write: if isSignedIn()
+        && request.resource.size < 10 * 1024 * 1024 // Limit covers to 10MB
+        && request.resource.contentType.matches('image/.*'); // Only allow image types
+    }
+  }
+}

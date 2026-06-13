@@ -1,0 +1,6 @@
+{
+  "name": "IntelliBlog Platform",
+  "description": "A high-performance blog platform with Firebase Firestore database, secure authentication, rich stats, and Gemini AI-powered article summarization and tagging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
